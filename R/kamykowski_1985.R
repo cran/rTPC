@@ -16,7 +16,7 @@
 #' Limits in \code{get_lower_lims} and \code{get_upper_lims} are derived from the data or based extreme values that are unlikely to occur in ecological settings.
 #'
 #' @note Generally we found this model easy to fit.
-#'
+#' @concept model
 #' @references Kamykowski, Daniel. A survey of protozoan laboratory temperature studies applied to marine dinoflagellate behaviour from a field perspective. Contributions in Marine Science. (1985).
 #' @examples
 #' # load in ggplot
@@ -57,4 +57,34 @@
 kamykowski_1985 <- function(temp, tmin, tmax, a, b, c) {
   est <- a * (1 - exp(-b * (temp - tmin))) * (1 - exp(-c * (tmax - temp)))
   return(est)
+}
+
+kamykowski_1985.starting_vals <- function(d){
+  tmin = min(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE)
+  a = 1.242143
+  b = 0.5882857
+  c = 1.238821
+
+  return(c(tmin = tmin, tmax = tmax, a=a, b=b, c=c))
+}
+
+kamykowski_1985.lower_lims <- function(d){
+  tmin = min(d$x, na.rm = TRUE) - 50
+  tmax = min(d$x, na.rm = TRUE)
+  a = 0
+  b = 0
+  c = 0
+
+  return(c(tmin = tmin, tmax = tmax, a=a, b=b, c=c))
+}
+
+kamykowski_1985.upper_lims <- function(d){
+  tmin = max(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE) * 10
+  a = 100
+  b = 20
+  c = 20
+
+  return(c(tmin = tmin, tmax = tmax, a=a, b=b, c=c))
 }

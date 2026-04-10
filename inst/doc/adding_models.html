@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Adding Models to rTPC</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Adding Models to rTPC</h1>
+
+
+
+<p>So you want to contribute a model to <strong>rTPC</strong>? That’s
+awesome!</p>
+<p>Here we will go through all the major steps for creating and
+contributing a model to <strong>rTPC</strong>.</p>
+<p>This vignette assumes that you have a working knowledge of basic git
+usage (either through the terminal, the RStudio interface, or another
+GUI), of R, and a functional knowledge of thermal performance
+curves.</p>
+<hr />
+<div id="first-steps" class="section level2">
+<h2>First steps</h2>
+<p>The first thing you want to do when you have a model that is
+potentially useful in <strong>rTPC</strong> is to <em>check whether it’s
+already there</em>!</p>
+<p>rTPC already contains 49 models designed on a variety of different
+data. It is quite likely at this point that there is a similar (or
+identical) model that already serves the same purpose. So why not save
+yourself the work if you can?</p>
+<p>You can find all the models currently available using
+<code>rTPC::get_model_names()</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># show all models in rTPC</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>rTPC<span class="sc">::</span><span class="fu">get_model_names</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;analytiskontodimas_2004&quot;       &quot;ashrafi1_2018&quot;                </span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt;  [3] &quot;ashrafi2_2018&quot;                 &quot;ashrafi3_2018&quot;                </span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;ashrafi4_2018&quot;                 &quot;ashrafi5_2018&quot;                </span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;atkin_2005&quot;                    &quot;beta_2012&quot;                    </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;betatypesimplified_2008&quot;       &quot;boatman_2017&quot;                 </span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; [11] &quot;briere1_1999&quot;                  &quot;briere1simplified_1999&quot;       </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [13] &quot;briere2_1999&quot;                  &quot;briere2simplified_1999&quot;       </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; [15] &quot;briereextended_2021&quot;           &quot;briereextendedsimplified_2021&quot;</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [17] &quot;delong_2017&quot;                   &quot;deutsch_2008&quot;                 </span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; [19] &quot;eubank_1973&quot;                   &quot;flextpc_2024&quot;                 </span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt; [21] &quot;flinn_1991&quot;                    &quot;gaussian_1987&quot;                </span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt; [23] &quot;gaussianmodified_2006&quot;         &quot;hinshelwood_1947&quot;             </span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; [25] &quot;janisch1_1925&quot;                 &quot;janisch2_1925&quot;                </span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; [27] &quot;joehnk_2008&quot;                   &quot;johnsonlewin_1946&quot;            </span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; [29] &quot;kamykowski_1985&quot;               &quot;lactin2_1995&quot;                 </span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt; [31] &quot;lobry_1991&quot;                    &quot;mitchell_2009&quot;                </span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt; [33] &quot;oneill_1972&quot;                   &quot;pawar_2018&quot;                   </span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; [35] &quot;quadratic_2008&quot;                &quot;ratkowsky_1983&quot;               </span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt; [37] &quot;rezende_2019&quot;                  &quot;rosso_1993&quot;                   </span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; [39] &quot;sharpeschoolfull_1981&quot;         &quot;sharpeschoolhigh_1981&quot;        </span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; [41] &quot;sharpeschoollow_1981&quot;          &quot;spain_1982&quot;                   </span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt; [43] &quot;stinner_1974&quot;                  &quot;taylorsexton_1972&quot;            </span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt; [45] &quot;thomas_2012&quot;                   &quot;thomas_2017&quot;                  </span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt; [47] &quot;tomlinsonphillips_2015&quot;        &quot;warrendreyer_2006&quot;            </span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; [49] &quot;weibull_1995&quot;</span></span></code></pre></div>
+<hr />
+<div id="forking-the-repository" class="section level3">
+<h3>Forking the repository</h3>
+<p>The easiest way to start working on rTPC is to <strong>fork</strong>
+the repo. <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo">Github
+has some excellent instructions on doing this</a>.</p>
+<p>Working on a fork of the repository will allow you to commit to rTPC
+as if it is your own project, and then contribute those commits back to
+the main repository through a <strong>pull request</strong>.</p>
+</div>
+<div id="setting-up-your-workspace-and-r-installation" class="section level3">
+<h3>Setting up your workspace and R installation</h3>
+<p>It is <em>strongly</em> suggested that you install all packages from
+the “Suggests” section of rTPC (easily found in the DESCRIPTION file),
+alongside the packages <code>devtools</code> and <code>usethis</code>
+(see <a href="https://r-pkgs.org/setup.html">here</a> for a deeper
+explanation of these packages).</p>
+<p>Once you have done this, git clone from YOUR fork of rTPC into a
+folder of your choice on your computer, and then open up the
+<code>rTPC.Rproj</code> file if you are using RStudio.</p>
+<hr />
+</div>
+</div>
+<div id="adding-a-model" class="section level2">
+<h2>Adding a model</h2>
+<p>Adding a model to rTPC consists of 4 major steps:</p>
+<ol style="list-style-type: decimal">
+<li>Add the model code, starting values, and limits.</li>
+<li>Add the test file.</li>
+<li>Add the model to the rTPC database.</li>
+<li>Clean up and check.</li>
+</ol>
+<p>Models are generally named according to the scheme
+<code>authormodifier_YYYY</code>. So a model by authors called King and
+Bishop published in 1992 would usually be codified as
+<code>kingbishop_1992</code>. If they also proposed a modified model,
+and a simplified version of each in the original paper, those would
+probably appear as</p>
+<ul>
+<li><code>kingbishopmodified_1992</code></li>
+<li><code>kingbishopsimplified_1992</code></li>
+<li><code>kingbishopmodifiedsimplified_1992</code></li>
+</ul>
+<p>If there are many authors, or another better description of the model
+then initials or other descriptors may be used, but these may be changed
+if the package maintainers think there are simpler, more consistent, and
+more identifiable names.</p>
+<hr />
+<div id="model-equation" class="section level3">
+<h3>Model equation</h3>
+<p>For this example, let’s implement the Eubank model from <a href="https://doi.org/10.1093/ee/2.4.491">The Significance and
+Thermodynamics of Fluctuating Versus Static Thermal Environments on
+<em>Heliothis zea</em> Egg Development Rates</a>.</p>
+<p>This model (eq4) is originally derived just for a bollworm, with some
+magic numbers:</p>
+<p><span class="math display">\[R(T) =
+\frac{800}{(T-91)^2+432}\]</span></p>
+<p>As a generalisation, we know from looking at the paper that <span class="math inline">\(T_{opt} = 91\)</span>, and the numbers 800 and 432
+are species-specific (and thus should be fit).</p>
+<p>As such we can reformulate the equation as:</p>
+<p><span class="math display">\[rate(temp) =
+\frac{a}{(temp-T_{opt})^2+b}\]</span></p>
+<p>Where <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are arbitrary parameters for fitting,
+and <span class="math inline">\(T_{opt}\)</span> can be at least
+approximated from the data.</p>
+<hr />
+</div>
+<div id="implementation" class="section level3">
+<h3>Implementation</h3>
+<p>The model itself lives in a file named after the function, in the
+<code>R</code> directory. In our case that will be
+<code>eubank_1973.R</code>.</p>
+<p>You can create one using the function
+<code>usethis::use_r(&quot;eubank_1973&quot;)</code></p>
+<p>Within this file are 4 functions:</p>
+<ul>
+<li><code>eubank_1973()</code> - The model itself</li>
+<li><code>eubank_1973.starting_vals()</code> - The starting values</li>
+<li><code>eubank_1973.lower_lims()</code> - The lower limits</li>
+<li><code>eubank_1973.upper_lims()</code> - The upper limits</li>
+</ul>
+<p>It is <em>very important</em> that the auxiliary functions
+(<code>eubank_1973.starting_vals()</code>,
+<code>eubank_1973.lower_lims()</code> and
+<code>eubank_1973.upper_lims()</code>) are named in this manner, to
+allow the unified method for specifying and setting up starting
+values/limits will not work.</p>
+<hr />
+<div id="model-function---eubank_1973" class="section level4">
+<h4>Model function - <code>eubank_1973()</code></h4>
+<p>First of all we must implement the actual model itself (i.e. the
+equation above, but as R code).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>eubank_1973 <span class="ot">&lt;-</span> <span class="cf">function</span>(temp, topt, a, b) {</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  est <span class="ot">&lt;-</span> a <span class="sc">/</span> ((temp <span class="sc">-</span> topt)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> b)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="fu">return</span>(est)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>}</span></code></pre></div>
+<p>A model function takes the parameters to fit the model as arguments,
+with temperature being the first by convention, and returns the
+estimates of the trait value at the given temperatures and parameter
+values.</p>
+<p>All of the models take temperature in ºC as their predictor variable.
+If the model uses temperature in degrees Kelvin, then we change it
+within the function, as seen in the Sharpe-Schoolfield models.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>sharpeschoolhigh_1981 <span class="ot">&lt;-</span> <span class="cf">function</span>(temp, r_tref, e, eh, th, tref) {</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  tref <span class="ot">&lt;-</span> <span class="fl">273.15</span> <span class="sc">+</span> tref</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fl">8.62e-05</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  boltzmann.term <span class="ot">&lt;-</span> r_tref <span class="sc">*</span> <span class="fu">exp</span>(e <span class="sc">/</span> k <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> tref <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> (temp <span class="sc">+</span> <span class="fl">273.15</span>)))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  inactivation.term <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(eh <span class="sc">/</span> k <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">/</span> (th <span class="sc">+</span> <span class="fl">273.15</span>) <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> (temp <span class="sc">+</span> <span class="fl">273.15</span>))))</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="fu">return</span>(boltzmann.term <span class="sc">*</span> inactivation.term)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>}</span></code></pre></div>
+<hr />
+</div>
+<div id="starting-values---eubank_1973.starting_vals" class="section level4">
+<h4>Starting values - <code>eubank_1973.starting_vals()</code></h4>
+<p>Deciding sensible starting values is notoriously tricky. In many
+cases these are fairly arbitrary, though in certain cases an estimate
+can be obtained from the data (e.g. for <span class="math inline">\(T_{opt}\)</span> or <span class="math inline">\(r_{max}\)</span>).</p>
+<p>Starting values functions are provided a dataframe in their arguments
+which is called <code>d</code> internally within the function, which
+contains only the temperature and trait values for the given curve:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># A slightly compressed example of how d is generated</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">library</span>(rTPC)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>subs <span class="ot">&lt;-</span> <span class="fu">subset</span>(chlorella_tpc, chlorella_tpc<span class="sc">$</span>curve_id <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> subs<span class="sc">$</span>temp, <span class="at">y =</span> subs<span class="sc">$</span>rate, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>x), ]</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>d</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;     x          y</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 1  16 0.12712578</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 2  19 0.26596797</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 3  22 0.38513241</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 4  25 0.45183566</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 5  28 0.83357098</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 6  31 1.19034130</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 7  34 0.95635362</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; 8  37 1.61689379</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt; 9  40 1.47394412</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; 10 43 1.48238927</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; 11 46 0.02100078</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; 12 49 0.17843617</span></span></code></pre></div>
+<p>Every <code>model.starting_values()</code> function has the same
+approximate form, taking <code>d</code> as the only argument, and
+returning a named list of starting values. So in our case:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>eubank_1973.starting_vals <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="co"># starting values go here</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">topt =</span> topt, <span class="at">a =</span> a, <span class="at">b =</span> b))</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>}</span></code></pre></div>
+<p>In the case of the eubank model, <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are arbitrary. As such we can take
+fairly sensible values at approximately the right magnitude (say <span class="math inline">\(a = 300\)</span> and <span class="math inline">\(b
+= 50\)</span>).</p>
+<p><span class="math inline">\(T_{opt}\)</span> on the other hand is a
+value that we can derive from our data, in this case it’s the
+temperature at which <span class="math inline">\(rate\)</span> is at its
+maximum.</p>
+<p>So lets put that together in our <code>starting_vals</code>
+function</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>eubank_1973.starting_vals <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  rmax <span class="ot">=</span> <span class="fu">max</span>(d<span class="sc">$</span>y, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># Find max trait value</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  topt <span class="ot">=</span> <span class="fu">mean</span>(d<span class="sc">$</span>x[d<span class="sc">$</span>y <span class="sc">==</span> rmax]) <span class="co"># Find T of rmax</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  a <span class="ot">=</span> <span class="dv">300</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  b <span class="ot">=</span> <span class="dv">50</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">topt =</span> topt, <span class="at">a =</span> a, <span class="at">b =</span> b))</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>}</span></code></pre></div>
+<p>To reiterate an earlier point, it is <strong>essential</strong> that
+the starting values function is named appropriately,
+e.g. <code>eubank_1973.starting_vals()</code>.</p>
+<p>The following <strong>will not and can not work</strong>:</p>
+<ul>
+<li><code>eubank_1973.startingvals()</code></li>
+<li><code>eubank_1973.start_vals()</code></li>
+<li><code>eubank_1973_starting_vals()</code></li>
+<li><code>.starting_vals()</code></li>
+<li><code>model.starting_vals()</code></li>
+</ul>
+<hr />
+</div>
+<div id="limits---eubank_1973.lower_lims-eubank_1973.upper_lims" class="section level4">
+<h4>Limits - <code>eubank_1973.lower_lims()</code> &amp;
+<code>eubank_1973.upper_lims()</code></h4>
+<p>NLLS fitting often fails when unconstrained (as it may take one
+parameter to infinity and ignore all others). Even specifying absurdly
+large or infinite limits can make the optimiser behave better.</p>
+<p>As such, it is often beneficial to provide realistic bounds on the
+upper and lower limits of each parameter.</p>
+<p>These take the same functional form as the <code>starting_vals</code>
+function, requiring one argument (<code>d</code>) and returning a named
+list.</p>
+<p>Generally speaking it is best to keep limits fairly wide unless there
+is a good biological reason to do otherwise.</p>
+<p>For instance at most <span class="math inline">\(T_{opt}\)</span> is
+never going to be above about 150 °C, and likely will be a lot lower.
+And at its lower bound it is unlikely for the optimal trait value to
+occur at temperatures below 0 °C. That gives us some fairly reasonable
+bounds for the values of <span class="math inline">\(T_{opt}\)</span>.</p>
+<p><span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>, however, are arbitrary values. Just by
+looking at the functional form of the model we can see that if <span class="math inline">\(a\)</span> goes to or below 0, or <span class="math inline">\(b = 0-(T-T_{opt})\)</span> then we will end up
+with fairly nonsensical answers (either negative trait values or
+undefined results), so we can bound those both on the low end at 0 to be
+safe.</p>
+<p>In terms of upper limits, we have no real idea of how large those
+values may go (as they will be proportional to the units of the trait),
+so we can’t set any reasonable bounds aside from <code>Inf</code>.</p>
+<p>To put that together, here are the lower and upper limit functions
+for <code>eubank_1976</code>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>eubank_1973.lower_lims <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  topt <span class="ot">=</span> <span class="dv">0</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  a <span class="ot">=</span> <span class="dv">0</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  b <span class="ot">=</span> <span class="dv">0</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">topt =</span> topt, <span class="at">a =</span> a, <span class="at">b =</span> b))</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>}</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>eubank_1973.upper_lims <span class="ot">&lt;-</span> <span class="cf">function</span>(d) {</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  topt <span class="ot">=</span> <span class="dv">150</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  a <span class="ot">=</span> <span class="cn">Inf</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  b <span class="ot">=</span> <span class="cn">Inf</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">topt =</span> topt, <span class="at">a =</span> a, <span class="at">b =</span> b))</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>}</span></code></pre></div>
+<hr />
+</div>
+<div id="documentation" class="section level4">
+<h4>Documentation</h4>
+<p>rTPC leverages <code>roxygen2</code> for documentation. Each file
+contains documentation definitions at the <strong>top of the
+file</strong> in special comments starting <code>#&#39;</code>.</p>
+<p>The best way to implement these is to copy from another model file
+(such as <code>atkin_2005</code>) and modify it to suit your own
+needs.</p>
+<p>Things to modify:</p>
+<ul>
+<li>The first line description</li>
+<li>parameters</li>
+<li>author</li>
+<li>reference</li>
+<li>equation</li>
+<li>note (if poorly fitting)</li>
+<li>examples</li>
+<li>export directive (this <strong>must</strong> match the name of the
+model! The starting value and limit functions do not need
+exporting)</li>
+</ul>
+<hr />
+</div>
+</div>
+<div id="updating-the-model-database" class="section level3">
+<h3>Updating the model database</h3>
+<p>Once you have created a model file, you need to add this model to
+rTPC’s database of model names, so it knows that the model is
+available.</p>
+<p>This simply requires modifying the <code>mod_names</code> vector
+within the <code>get_model_names.R</code> file to include your new
+model. Make sure that the model name is exactly the same as that in your
+original file, and that it is enclosed in quotes.</p>
+<hr />
+</div>
+<div id="testing-model-implementation" class="section level3">
+<h3>Testing model implementation</h3>
+<p>Now that the model is set up, the next port of call is to simply run
+the integration test.</p>
+<p>This is located in the
+<code>tests/testthat/test-startingvalues.R</code></p>
+<p>It should provide a result somewhat like.</p>
+<pre><code>[ FAIL 0 | WARN 0 | SKIP 0 | PASS 3 ]</code></pre>
+<p>If the test failed, the output is instead more like this:</p>
+<pre><code>[ FAIL 3 | WARN 0 | SKIP 0 | PASS 0 ]
+
+── Failure (test-startingvalues.R:42:3): All models can generate starting values ──
+length(mod_names) not equal to `starting_count`.
+1/1 mismatches
+[1] 48 - 47 == 1
+No starting values for:
+ ebank_1973
+
+── Failure (test-startingvalues.R:46:3): All models can generate lower limits ──
+length(mod_names) not equal to `lower_count`.
+1/1 mismatches
+[1] 48 - 47 == 1
+No lower limits for:
+ ebank_1973
+
+── Failure (test-startingvalues.R:50:3): All models can generate upper limits ──
+length(mod_names) not equal to `upper_count`.
+1/1 mismatches
+[1] 48 - 47 == 1
+No upper limits for:
+ ebank_1973
+[ FAIL 3 | WARN 0 | SKIP 0 | PASS 0 ]</code></pre>
+<p>In this case we can see that I simply misspelled the name of the
+model in the <code>get_model_names.R</code> file, so need to change
+that.</p>
+<p>If only one test of the three failed, that is likely an issue with
+the names of the functions in the actual model file.</p>
+<hr />
+</div>
+<div id="individual-model-test" class="section level3">
+<h3>Individual model test</h3>
+<p>Each model requires a model test, to make sure that changes in the
+future do not cause major fitting issues. These test files live in the
+<code>tests/testthat</code> directory.</p>
+<p>Creating a new one in RStudio is easy! Just make sure you have your
+model file in the script window, then run the command
+<code>usethis::use_test()</code>.</p>
+<p>This will create a new test file, in our case
+<code>tests/testthat/test-eubank_1973.R</code></p>
+<p>Tests are mostly boilerplate, however there are a few things that do
+need to be changed, so again you can copy most of the code from another
+test file, such as <code>test-atkin_2005.R</code>.</p>
+<p>The main items to be changed are:</p>
+<ul>
+<li>The model name throughout (5 occurrences)</li>
+<li>The model arguments within <code>nls_multstart</code></li>
+<li>The <code>iter</code> argument to <code>nls_multstart</code> (this
+should be something like <code>c(3,3,3,3)</code> for a model with 4 free
+parameters)</li>
+</ul>
+<p>So the final test file will look something like this:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># do not run the test on CRAN as they take too long</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>testthat<span class="sc">::</span><span class="fu">skip_on_cran</span>()</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co"># method: fit model and get predictions. Check these against others.</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co"># load in ggplot</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co"># subset for the first TPC curve</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&#39;chlorella_tpc&#39;</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">subset</span>(chlorella_tpc, curve_id <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co"># get start values and fit model</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>start_vals <span class="ot">&lt;-</span> <span class="fu">get_start_vals</span>(d<span class="sc">$</span>temp, d<span class="sc">$</span>rate, <span class="at">model_name =</span> <span class="st">&#39;eubank_1973&#39;</span>)</span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co"># fit model</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a>mod <span class="ot">&lt;-</span> nls.multstart<span class="sc">::</span><span class="fu">nls_multstart</span>(</span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a>  rate <span class="sc">~</span> <span class="fu">eubank_1973</span>(<span class="at">temp =</span> temp, tops, a, b),</span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a>  <span class="at">data =</span> d,</span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a>  <span class="at">iter =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>),</span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a>  <span class="at">start_lower =</span> start_vals <span class="sc">-</span> <span class="dv">10</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a>  <span class="at">start_upper =</span> start_vals <span class="sc">+</span> <span class="dv">10</span>,</span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a>  <span class="at">lower =</span> <span class="fu">get_lower_lims</span>(d<span class="sc">$</span>temp, d<span class="sc">$</span>rate, <span class="at">model_name =</span> <span class="st">&#39;eubank_1973&#39;</span>),</span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a>  <span class="at">upper =</span> <span class="fu">get_upper_lims</span>(d<span class="sc">$</span>temp, d<span class="sc">$</span>rate, <span class="at">model_name =</span> <span class="st">&#39;eubank_1973&#39;</span>),</span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a>  <span class="at">supp_errors =</span> <span class="st">&#39;Y&#39;</span>,</span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a>  <span class="at">convergence_count =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a>)</span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co"># get predictions</span></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a>preds <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">augment</span>(mod)</span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co"># dput(round(preds$.fitted, 1))</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="fu">ggplot</span>(preds) <span class="sc">+</span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(temp, rate)) <span class="sc">+</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(temp, .fitted)) <span class="sc">+</span></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a></span>
+<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co"># run test</span></span>
+<span id="cb10-40"><a href="#cb10-40" tabindex="-1"></a>testthat<span class="sc">::</span><span class="fu">test_that</span>(<span class="st">&quot;eubank_1973 function works&quot;</span>, {</span>
+<span id="cb10-41"><a href="#cb10-41" tabindex="-1"></a>  testthat<span class="sc">::</span><span class="fu">expect_equal</span>(</span>
+<span id="cb10-42"><a href="#cb10-42" tabindex="-1"></a>    <span class="fu">round</span>(preds<span class="sc">$</span>.fitted, <span class="dv">1</span>),</span>
+<span id="cb10-43"><a href="#cb10-43" tabindex="-1"></a>    <span class="fu">c</span>(<span class="fl">0.2</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>, <span class="fl">0.9</span>, <span class="fl">1.3</span>, <span class="fl">1.6</span>, <span class="fl">1.4</span>, <span class="dv">1</span>, <span class="fl">0.7</span>, <span class="fl">0.4</span>)</span>
+<span id="cb10-44"><a href="#cb10-44" tabindex="-1"></a>  )</span>
+<span id="cb10-45"><a href="#cb10-45" tabindex="-1"></a>})</span></code></pre></div>
+<hr />
+<div id="getting-results-values" class="section level4">
+<h4>Getting results values</h4>
+<p>The second-from-final line in the test file defines the expected
+return from a model run. It is not really feasible to know this ahead of
+time, but luckily the code here contains an extra function that makes
+retrieving the expected value easy.</p>
+<p>Before running the test for the first time, uncomment (remove the
+hashtag) the line <code># dput(round(preds$.fitted, 1))</code>.</p>
+<p>Now when you run the test with
+<code>testthat::test_file(&quot;tests/testthat/test-eubank_1973.R&quot;)</code>
+then the test will very likely fail, but it will also output a vector to
+the console.</p>
+<pre><code>[ FAIL 0 | WARN 0 | SKIP 0 | PASS 0 ]c(0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.3, 1.6, 1.4, 1, 0.7, 0.4)
+[ FAIL 1 | WARN 0 | SKIP 0 | PASS 0 ]
+
+── Failure (test-eubank_1973.R:39:3): eubank_1973 function works ───────────────
+round(preds$.fitted, 1) not equal to c(0.2, 0.3, 0.5, 0.6, 0.8, 1, 1.1, 1.2, 1.3, 1.2, 1, 0.1).
+11/12 mismatches (average diff: 0.209)
+[2]  0.2 - 0.3 == -0.1
+[3]  0.3 - 0.5 == -0.2
+[4]  0.4 - 0.6 == -0.2
+[5]  0.6 - 0.8 == -0.2
+[6]  0.9 - 1.0 == -0.1
+[7]  1.3 - 1.1 ==  0.2
+[8]  1.6 - 1.2 ==  0.4
+[9]  1.4 - 1.3 ==  0.1
+[10] 1.0 - 1.2 == -0.2
+...
+[ FAIL 1 | WARN 0 | SKIP 0 | PASS 0 ]</code></pre>
+<p>You can paste this vector (in this case
+<code>c(0.2, 0.2, 0.3, 0.4, 0.6, 0.9, 1.3, 1.6, 1.4, 1, 0.7, 0.4)</code>)
+onto the second from last line (remembering the extra closing
+parenthesis), then save and run again.</p>
+<p>On this second run the test should execute properly.</p>
+<pre><code>[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1 ]</code></pre>
+<p>You can then proceed with commenting back out the <code>dput()</code>
+line.</p>
+<hr />
+</div>
+</div>
+</div>
+<div id="testing" class="section level2">
+<h2>Testing</h2>
+<p>At this point it is worth doing a bit of testing of your new
+function.</p>
+<p>Load your new version of the package with
+<code>devtools::load_all(&quot;.&quot;)</code> and then in a new R (or Rmarkdown)
+file try running some tests with your new function.</p>
+<p>If you are having trouble with fitting, modify your starting values
+or limits and try again until you get fairly good fits.</p>
+<p>You may also have to play with the <code>iter</code> argument to
+<code>nls_multstart</code>.</p>
+<p>Once you are happy with everything it’s time to run R CMD CHECK (for
+example using <code>devtools::check()</code>).</p>
+<p>Look to make sure that there are no warnings or errors.</p>
+<pre><code>── R CMD check results ──
+Duration: 4m 55.6s
+
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
+
+R CMD check succeeded</code></pre>
+<hr />
+</div>
+<div id="documenting-your-model" class="section level2">
+<h2>Documenting your model</h2>
+<p>Documentation needs to be generated in order to be available for your
+own model.</p>
+<p>To do this, simply run the command
+<code>devtools::document()</code>.</p>
+<p>Once this has completed you can view your documentation internally
+using <code>?modelname_yyyy</code>.</p>
+<hr />
+</div>
+<div id="commiting-your-changes-back-upstream" class="section level2">
+<h2>Commiting your changes back upstream</h2>
+<p>Now you have fully implemented your model it is time to hand it back
+to the rTPC team for integration.</p>
+<p>The simplest way to do this is to commit your changes (including the
+.Rd documentation file), push those to your own forked repo, then open a
+pull request (a prompt should appear on your repo on the github
+website).</p>
+<p>Please make sure you include a sensible title such as “Add
+eubank_1976 model”.</p>
+<p>Include in the description any notes about the model itself,
+decisions you may have had to make when creating it, or problems and
+difficulties when fitting the model.</p>
+<p>See <a href="https://github.com/padpadpadpad/rTPC/pull/58">PR #58</a>
+for an example of a good pull request.</p>
+<hr />
+</div>
+<div id="done" class="section level2">
+<h2>Done!</h2>
+<p>Now you are done and can go and have a well-earned cup of tea! You
+deserve it!</p>
+<hr />
+</div>
+<div id="auxiliary-model-function-dispatch" class="section level2">
+<h2>Auxiliary model function dispatch</h2>
+<p><em>A note on <strong>how</strong> rTPC dispatches auxiliary model
+functions</em></p>
+<p>Under the hood, rTPC relies on the <code>do.call()</code> function to
+locate and run the appropriate model functions.</p>
+<p>A good example of this is when getting starting values.</p>
+<p>The <code>get_start_vals()</code> function in its entirety is
+replicated here:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>get_start_vals <span class="ot">&lt;-</span> <span class="cf">function</span>(x, y, model_name) {</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  mod_names <span class="ot">&lt;-</span> <span class="fu">get_model_names</span>(<span class="at">returnall =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  model_name <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>    rlang<span class="sc">::</span><span class="fu">arg_match</span>(model_name, mod_names),</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>      cli<span class="sc">::</span><span class="fu">cli_abort</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>        <span class="fu">c</span>(</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>          <span class="st">&quot;x&quot;</span> <span class="ot">=</span> <span class="st">&quot;Supplied {.arg model_name} ({.val {model_name}}) is not an available model in rTPC.&quot;</span>,</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>          <span class="st">&quot;!&quot;</span> <span class="ot">=</span> <span class="st">&quot;Please check the spelling of {.arg model_name}.&quot;</span>,</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>          <span class="st">&quot; &quot;</span> <span class="ot">=</span> <span class="st">&quot;(run {.fn rTPC::get_model_names} to see all valid names.)&quot;</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>          <span class="st">&quot;&quot;</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>        ),</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>        <span class="at">call =</span> rlang<span class="sc">::</span><span class="fu">caller_env</span>(<span class="at">n =</span> <span class="dv">4</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>      )</span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>    }</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>  )</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>  <span class="co"># make data frame</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(x, y, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>  d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>x), ]</span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>  start_vals <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(</span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a>    <span class="fu">do.call</span>(<span class="fu">paste0</span>(model_name, <span class="st">&quot;.starting_vals&quot;</span>), <span class="fu">list</span>(<span class="at">d =</span> d)),</span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a>    <span class="at">error =</span> <span class="cf">function</span>(e) {</span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a>      <span class="cn">NULL</span></span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>    }</span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a>  )</span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a>  <span class="fu">return</span>(start_vals)</span>
+<span id="cb14-30"><a href="#cb14-30" tabindex="-1"></a>}</span></code></pre></div>
+<p>Here the model name is checked against the list of valid models, and
+a source data frame (<code>d</code>) is created.</p>
+<p>Finally a model function name is created by pasting together the name
+of the model along with <code>&quot;.starting_vals&quot;</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>model_name <span class="ot">&lt;-</span> <span class="st">&quot;eubank_1976&quot;</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">paste0</span>(model_name, <span class="st">&quot;.starting_vals&quot;</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;eubank_1976.starting_vals&quot;</span></span></code></pre></div>
+<p>This function name is then executed using <code>do.call()</code>
+along with a list of arguments (in this case simply <code>d</code>), and
+the value is returned.</p>
+<p>If a model function is not present or is spelled incorrectly,
+<code>do.call()</code> will throw an error which the
+<code>tryCatch</code> will convert into a <code>NULL</code> output.</p>
+<p>In the case of an entirely missing model,
+<code>get_start_vals()</code> errors out early with a more specific
+error message.</p>
+<p><span style="opacity: 0.1;font-size: small;">Built in
+0.4284492s</span></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

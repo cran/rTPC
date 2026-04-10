@@ -1,4 +1,4 @@
-## ---- include = FALSE---------------------------------------------------------
+## ----include = FALSE----------------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -6,6 +6,9 @@ knitr::opts_chunk$set(
   #tidy=TRUE,
   fig.align = 'center'
 )
+
+## ----runtimer, include=FALSE--------------------------------------------------
+runstart <- lubridate::now()
 
 ## ----setup, message=FALSE-----------------------------------------------------
 # load packages
@@ -15,6 +18,7 @@ library(broom)
 library(tidyverse)
 
 ## ----get_mod_names------------------------------------------------------------
+# list model names
 get_model_names()
 
 ## ----first_plot, fig.width=6, fig.height = 4----------------------------------
@@ -28,9 +32,11 @@ d <- filter(chlorella_tpc, curve_id == 1)
 ggplot(d, aes(temp, rate)) +
   geom_point() +
   theme_bw(base_size = 12) +
-  labs(x = 'Temperature (ºC)',
-       y = 'Metabolic rate',
-       title = 'Respiration across temperatures')
+  labs(
+    x = 'Temperature (ºC)',
+    y = 'Metabolic rate',
+    title = 'Respiration across temperatures'
+  )
 
 
 ## -----------------------------------------------------------------------------
@@ -38,11 +44,19 @@ ggplot(d, aes(temp, rate)) +
 mod = 'sharpschoolhigh_1981'
 
 # get start vals
-start_vals <- get_start_vals(d$temp, d$rate, model_name = 'sharpeschoolhigh_1981')
+start_vals <- get_start_vals(
+  d$temp,
+  d$rate,
+  model_name = 'sharpeschoolhigh_1981'
+)
 
 # get limits
 low_lims <- get_lower_lims(d$temp, d$rate, model_name = 'sharpeschoolhigh_1981')
-upper_lims <- get_upper_lims(d$temp, d$rate, model_name = 'sharpeschoolhigh_1981')
+upper_lims <- get_upper_lims(
+  d$temp,
+  d$rate,
+  model_name = 'sharpeschoolhigh_1981'
+)
 
 start_vals
 low_lims
@@ -50,14 +64,17 @@ upper_lims
 
 ## ----fit_model----------------------------------------------------------------
 # fit model
-fit <- nls_multstart(rate~sharpeschoolhigh_1981(temp = temp, r_tref,e,eh,th, tref = 15),
-                                                     data = d,
-                                                     iter = 500,
-                                                     start_lower = start_vals - 10,
-                                                     start_upper = start_vals + 10,
-                                                     lower = low_lims,
-                                                     upper = upper_lims,
-                                                     supp_errors = 'Y')
+fit <- nls_multstart(
+  rate ~ sharpeschoolhigh_1981(temp = temp, r_tref, e, eh, th, tref = 15),
+  data = d,
+  iter = 500,
+  start_lower = start_vals - 10,
+  start_upper = start_vals + 10,
+  lower = low_lims,
+  upper = upper_lims,
+  supp_errors = 'Y',
+  lhstype = 'random'
+)
 
 fit
 
@@ -77,8 +94,13 @@ ggplot(d, aes(temp, rate)) +
   geom_point() +
   geom_line(aes(temp, .fitted), preds, col = 'blue') +
   theme_bw(base_size = 12) +
-  labs(x = 'Temperature (ºC)',
-       y = 'Metabolic rate',
-       title = 'Respiration across temperatures')
+  labs(
+    x = 'Temperature (ºC)',
+    y = 'Metabolic rate',
+    title = 'Respiration across temperatures'
+  )
 
+
+## ----tot_time, include=FALSE--------------------------------------------------
+tot_time <- lubridate::as.duration(lubridate::now() - runstart)
 

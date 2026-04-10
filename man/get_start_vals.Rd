@@ -21,4 +21,7 @@ Estimates sensible start values for fitting thermal performance curves
 }
 \author{
 Daniel Padfield
+
+Francis Windram
 }
+\concept{helper}

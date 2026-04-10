@@ -15,6 +15,7 @@
 #' Limits in \code{get_lower_lims} and \code{get_upper_lims} are based on extreme values that are unlikely to occur in ecological settings.
 #'
 #' @note Generally we found this model easy to fit.
+#' @concept model
 #' @references Ratkowsky, D.A., Lowry, R.K., McMeekin, T.A., Stokes, A.N., Chandler, R.E., Model for bacterial growth rate throughout the entire biokinetic temperature range. J. Bacteriol. 154: 1222–1226 (1983)
 #' @examples
 #' # load in ggplot
@@ -55,4 +56,28 @@
 ratkowsky_1983 <- function(temp, tmin, tmax, a, b){
   est <- ((a * (temp - tmin)) * (1 - exp(b * (temp - tmax))))^2
   return(est)
+}
+
+ratkowsky_1983.starting_vals <- function(d){
+  tmin = min(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE)
+  a = 1
+  b = 0.1
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
+}
+
+ratkowsky_1983.lower_lims <- function(d){
+  tmin = -50
+  tmax = min(d$x, na.rm = TRUE)
+  a = 0
+  b = 0
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
+}
+
+ratkowsky_1983.upper_lims <- function(d){
+  tmin = max(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE) * 10
+  a = 1 *100
+  b = 0.1 * 100
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/briere2_1999.R
 \name{briere2_1999}
 \alias{briere2_1999}
-\title{Briere2 model for fitting thermal performance curves}
+\title{Brière II model for fitting thermal performance curves}
 \usage{
 briere2_1999(temp, tmin, tmax, a, b)
 }
@@ -21,7 +21,7 @@ briere2_1999(temp, tmin, tmax, a, b)
 a numeric vector of rate values based on the temperatures and parameter values provided to the function
 }
 \description{
-Briere2 model for fitting thermal performance curves
+Brière II model for fitting thermal performance curves
 }
 \details{
 Equation:
@@ -72,3 +72,4 @@ theme_bw()
 \references{
 Brière, J.F., Pracros, P., Le Roux, A.Y., Pierre, J.S.,  A novel rate model of temperature-dependent development for arthropods. Environmental Entomololgy, 28, 22–29 (1999)
 }
+\concept{model}

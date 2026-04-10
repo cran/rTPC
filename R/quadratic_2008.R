@@ -15,6 +15,7 @@
 #' Limits in \code{get_lower_lims} and \code{get_upper_lims} are based on extreme values that are unlikely to occur in ecological settings.
 #'
 #' @note Generally we found this model easy to fit.
+#' @concept model
 #' @examples
 #' # load in ggplot
 #' library(ggplot2)
@@ -56,3 +57,23 @@ quadratic_2008 <- function(temp, a, b, c) {
   return(est)
 }
 
+quadratic_2008.starting_vals <- function(d){
+  b = (-2*-0.005*max(d$y, na.rm = TRUE))
+  a = max(d$y, na.rm = TRUE) - max(b*d$x - 0.005*(d$x^2), na.rm = TRUE)
+  c = -2
+  return(c(a = a, b = b, c = c))
+}
+
+quadratic_2008.lower_lims <- function(d){
+  b = abs((-2*-0.005*max(d$y, na.rm = TRUE))) * - 100
+  a = abs(max(d$y, na.rm = TRUE) - max(b*d$x - 0.005*(d$x^2), na.rm = TRUE)) * -100
+  c = -2 * 10
+  return(c(a = a, b = b, c = c))
+}
+
+quadratic_2008.upper_lims <- function(d){
+  b = abs((-2*-0.005*max(d$y, na.rm = TRUE))) * 100
+  a = (abs(max(d$y, na.rm = TRUE) - max(b*d$x - 0.005*(d$x^2), na.rm = TRUE))) * 100
+  c = 10
+  return(c(a = a, b = b, c = c))
+}

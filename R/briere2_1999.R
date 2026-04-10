@@ -1,4 +1,4 @@
-#' Briere2 model for fitting thermal performance curves
+#' Brière II model for fitting thermal performance curves
 #'
 #' @param temp temperature in degrees centigrade
 #' @param tmin low temperature (ºC) at which rates become negative
@@ -15,6 +15,7 @@
 #'
 #' Limits in \code{get_lower_lims} and \code{get_upper_lims} are derived from the data or based extreme values that are unlikely to occur in ecological settings.
 #' @note Generally we found this model easy to fit.
+#' @concept model
 #' @examples
 #' # load in ggplot
 #' library(ggplot2)
@@ -55,3 +56,26 @@ briere2_1999 <- function(temp, tmin, tmax, a, b){
   return(est)
 }
 
+briere2_1999.starting_vals <- function(d){
+  tmin = min(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE)
+  b = 3
+  a = 2 * 10^-4
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
+}
+
+briere2_1999.lower_lims <- function(d){
+  tmin = -50
+  tmax = min(d$x, na.rm = TRUE)
+  b = 0
+  a = 0
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
+}
+
+briere2_1999.upper_lims <- function(d){
+  tmin = max(d$x, na.rm = TRUE)
+  tmax = max(d$x, na.rm = TRUE) * 10
+  b = 30
+  a = 10^-2
+  return(c(tmin = tmin, tmax = tmax, a = a, b = b))
+}

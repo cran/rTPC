@@ -1,4 +1,4 @@
-## ---- include = FALSE---------------------------------------------------------
+## ----include = FALSE----------------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
@@ -7,6 +7,9 @@ knitr::opts_chunk$set(
   fig.align = 'center',
   warning=FALSE
 )
+
+## ----runtimer, include=FALSE--------------------------------------------------
+runstart <- lubridate::now()
 
 ## ----setup, message=FALSE-----------------------------------------------------
 # load packages
@@ -184,6 +187,7 @@ p1 + p2
 
 
 ## ----conf_int, error=TRUE, fig.height = 5, fig.width = 7----------------------
+try({
 # get parameters of fitted model
 param <- broom::tidy(fit_nlsLM) %>%
   select(param = term, estimate)
@@ -226,4 +230,8 @@ ggplot(ci, aes(forcats::fct_relevel(method, c('profile', 'asymptotic')), estimat
   labs(title = 'Calculation of confidence intervals for model parameters',
        subtitle = 'For the chlorella TPC; profile method failes')
 
+})
+
+## ----tot_time, include=FALSE--------------------------------------------------
+tot_time <- lubridate::as.duration(lubridate::now() - runstart)
 
